@@ -1,0 +1,9 @@
+# Editor / tooling caches
+.calva/
+.cpcache/
+.lsp/.cache/
+.clj-kondo/.cache/
+
+# REPL and build output
+.nrepl-port
+target/
