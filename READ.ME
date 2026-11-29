@@ -1,0 +1,41 @@
+HTTPS setup (Ubuntu)
+Install Certbot and OpenSSL:
+sudo apt update
+sudo apt install certbot openssl
+
+
+Enter your domain:
+read -rp "Domain: " DOMAIN
+
+
+Obtain a Let's Encrypt certificate:
+sudo certbot certonly --standalone -d "$DOMAIN"
+
+
+Generate the keystore and choose a password when prompted:
+sudo openssl pkcs12 -export \
+  -in "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" \
+  -inkey "/etc/letsencrypt/live/$DOMAIN/privkey.pem" \
+  -out keystore.p12
+
+
+Set file ownership and permissions:
+sudo chown "$(id -u):$(id -g)" keystore.p12
+chmod 600 keystore.p12
+
+
+Set the keystore password without exposing it in the terminal or shell history:
+read -rs -p "Keystore password: " KEYSTORE_PASSWORD
+echo
+export KEYSTORE_PASSWORD
+
+
+Exclude the keystore from Git:
+echo 'keystore.p12' >> .gitignore
+
+
+Start the application:
+Requirements:
+- Port 80 must be publicly accessible and unused during certificate issuance.
+- Port 443 must be publicly accessible for HTTPS.
+- The keystore must be regenerated after certificate renewal.
