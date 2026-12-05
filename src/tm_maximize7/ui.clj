@@ -1,6 +1,10 @@
 (ns tm-maximize7.ui
   (:require
    [ring.adapter.jetty :refer [run-jetty]]
+   [tm-maximize7.auth :as auth]
+   [ring.middleware.session :refer [wrap-session]]
+   [ring.middleware.params :refer [wrap-params]]
+   [ring.util.response :refer [response redirect]]
    [hiccup2.core :refer [html]]
    [garden.core :refer [css]]))
 
@@ -28,15 +32,39 @@
      [:p "You can add more content here as needed."]]]))
 
 
-(defn handler [request]
-  {:status 200
-   :headers {"Content-Type" "text/html"}
-   :body (str (html-page))})
+(defn dashboard [request]
+  (response "Welcome to your dashboard!"))
 
+(defn handler [request]
+  (case (:uri request)
+    "/" (response "Welcome")
+
+    "/dashboard"
+    ((auth/wrap-authenticated dashboard) request)
+
+    "/authenticated"
+    (response "Authentication callback completed")
+
+    "/logout"
+    (assoc (redirect "/") :session nil)
+
+    {:status 404 :body "Not found"}))
+
+;  {:status 200
+;   :headers {"Content-Type" "text/html"}
+;   :body (str (html-page))})
 
 (defn run-ui [_opts]
-  (run-jetty handler {:port 3000 :join? false}))
+  (run-jetty
+   (-> handler
+       auth/wrap-keycloak
+       wrap-session
+       wrap-params)
+   {:port 3003
+    :join? false}))
 
-
-
-
+;(def app
+;  (-> handler
+;      auth/wrap-keycloak
+;      wrap-session
+;      wrap-params))

@@ -1,0 +1,8 @@
+FROM quay.io/keycloak/keycloak:26.8.2
+
+ENV KC_BOOTSTRAP_ADMIN_USERNAME=admin
+ENV KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+
+EXPOSE 8080
+
+CMD ["start-dev"]
