@@ -39,3 +39,50 @@ Requirements:
 - Port 80 must be publicly accessible and unused during certificate issuance.
 - Port 443 must be publicly accessible for HTTPS.
 - The keystore must be regenerated after certificate renewal.
+
+
+## Installing Clojure on Amazon Linux 2023 (AWS EC2)
+
+### 1. Install Java and required dependencies
+
+```bash
+sudo dnf install -y java-21-amazon-corretto-devel tar gzip
+```
+
+**Note:** Amazon Linux 2023 comes with `curl-minimal`.
+Do not install `curl` separately, as this causes a package conflict.
+
+### 2. Install Clojure CLI
+
+```bash
+curl -L -O https://github.com/clojure/brew-install/releases/latest/download/linux-install.sh
+chmod +x linux-install.sh
+sudo ./linux-install.sh
+```
+
+### 3. Verify the installation
+
+```bash
+java -version
+clojure --version
+```
+
+### 4. Test Clojure
+
+```bash
+clojure -M -e '(println "Hello World")'
+```
+
+Expected output:
+
+```text
+Hello World
+```
+
+### 5. Start the Clojure REPL (Optional)
+
+```bash
+clojure
+```
+
+Press `Ctrl+D` to exit the REPL.
