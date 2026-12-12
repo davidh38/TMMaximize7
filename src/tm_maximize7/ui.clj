@@ -54,14 +54,21 @@
 ;   :headers {"Content-Type" "text/html"}
 ;   :body (str (html-page))})
 
+
 (defn run-ui [_opts]
   (run-jetty
    (-> handler
        auth/wrap-keycloak
        wrap-session
        wrap-params)
-   {:port 3003
-    :join? false}))
+   {:http?         false                      ; no plain HTTP
+    :ssl?          true
+    :ssl-port      443
+    :keystore      "/home/ec2-user/keystore.p12"
+    :keystore-type "PKCS12"
+    :key-password  (System/getenv "KEYSTORE_PASSWORD")
+    :join?         false}))
+
 
 ;(def app
 ;  (-> handler

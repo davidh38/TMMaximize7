@@ -9,7 +9,11 @@ git clone https://github.com/davidh38/TMMaximize7.git
 dnf install -y certbot
 sudo certbot certonly --standalone -d www.doppelkopf.me
 
-openssl pkcs12 -export -in /etc/letsencrypt/live/www.doppelkopf.me/fullchain.pem -inkey /etc/letsencrypt/live/www.doppelkopf.me/privkey.pem -out /root/keystore.p12 -passout pass:CHANGE_ME
+sudo openssl pkcs12 -export \
+  -in    /etc/letsencrypt/live/www.doppelkopf.me/fullchain.pem \
+  -inkey /etc/letsencrypt/live/www.doppelkopf.me/privkey.pem \
+  -out   /home/ec2-user/keystore.p12 -name jetty -passout pass:CHANGE_ME
+sudo chown ec2-user: /home/ec2-user/keystore.p12
 
 sudo useradd -r -m -d /opt/keycloak keycloak
 cd /tmp
@@ -29,3 +33,6 @@ sudo -u keycloak nohup /opt/keycloak/bin/kc.sh start \
   --https-certificate-key-file=/opt/keycloak/conf/privkey.pem \
   > /var/log/keycloak.log 2>&1 &
 
+# let jetty use 443
+sudo sysctl -w net.ipv4.ip_unprivileged_port_start=443
+echo 'net.ipv4.ip_unprivileged_port_start=443' | sudo tee /etc/sysctl.d/99-ports.conf   # keep it after reboot
